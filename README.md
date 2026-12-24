@@ -1,68 +1,92 @@
-Yuva Student Management Portal
-A web-based Student Management Portal developed as part of Yuva Internship Task 3. The application helps administrators manage student information, courses, and academic results through a simple and user-friendly dashboard.
+# EDUSPHERE – Student Management Portal
 
-Project Overview
-The Yuva Student Management Portal is designed to simplify academic record management. It provides a centralized platform where an administrator can securely log in and perform student, course, and result management operations.
+A web-based Student Management Portal developed using **Java 26**, **Spring Boot 4**, **Spring MVC**, **Spring Security**, **Thymeleaf**, and **MySQL**. EDUSPHERE enables administrators to manage student records, courses, and academic results through a clean, responsive, and secured interface.
 
-The application uses Spring Boot for backend development, Thymeleaf for server-side page rendering, and MySQL for database management.
+---
 
-Technologies Used
-Backend
-Java 26
-Spring Boot
-Spring MVC
-Spring Data JPA
-Hibernate
-Spring Security
-Frontend
-HTML5
-CSS3
-JavaScript
-Thymeleaf
-Database
-MySQL
-Development Tools
-IntelliJ IDEA
-Apache Maven
-MySQL Workbench
-Git and GitHub
-Features
-1. Admin Authentication
-Secure administrator login.
-Password encryption using BCrypt.
-Session-based authentication.
-Logout functionality.
-2. Student Management
-Add new student records.
-View all registered students.
-Update student information.
-Delete student records.
-Search students by name or email.
-3. Course Management
-Add new courses.
-View available courses.
-Edit course details.
-Delete courses.
-4. Result Management
-Add student examination results.
-View academic results.
-Update result information.
-Delete result records.
-Automatically calculate grades based on marks.
-5. Dashboard
-Display total number of students.
-Display total number of courses.
-Display total number of results.
-Quick navigation to different management modules.
-6. User Interface
-Clean and modern dashboard.
-Responsive layout.
-Easy navigation.
-Interactive forms and validation.
-Search and confirmation features.
-Project Structure
+## Project Overview
+
+EDUSPHERE centralizes academic record management by providing a unified platform for student profiles, course catalogs, and examination results with automated grade calculation and dashboard analytics.
+
+As part of **Task 4 (Testing and Quality Assurance)**, the application underwent a structured verification cycle covering unit testing, repository integration testing, manual functional validation, security auditing, and Apache JMeter load testing.
+
+---
+
+## Architecture
+
+```text
+Web Browser (Thymeleaf Pages)
+        │
+        ▼
+Spring Security (Authentication, BCrypt, CSRF)
+        │
+        ▼
+Controller Layer (Spring MVC)
+        │
+        ▼
+Service Layer (Business Logic & Grade Calculation)
+        │
+        ▼
+Repository Layer (Spring Data JPA / Hibernate)
+        │
+        ▼
+Database (MySQL for Application | H2 In-Memory for Repository Tests)
+```
+
+---
+
+## Key Features
+
+### 1. Admin Authentication & Security
+- Secure administrator login backed by `AdminUserDetailsService` (`ADMIN` role).
+- Password hashing using `BCryptPasswordEncoder`.
+- Route protection redirecting unauthenticated requests to `/login`.
+- CSRF protection with hidden `_csrf` tokens on login forms and hardened response headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `HttpOnly` session cookies).
+- Session invalidation and logout handling.
+
+### 2. Student Management
+- Add, view, update, and delete student records.
+- Search students by name, email, or phone number.
+- Input validation for required fields and duplicate email prevention.
+
+### 3. Course Management
+- Add, view, update, and delete available courses.
+- Validation against duplicate course names and course codes.
+
+### 4. Result Management
+- Record, view, update, and delete academic results for students.
+- Validation for marks and total marks.
+- Automated grade calculation based on configured grading rules.
+
+### 5. Analytics Dashboard
+- Summary counts for total students, courses, results, and enrollments.
+- Academic performance statistics and grade/course-level analytics.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+| :--- | :--- |
+| **Java 26** | Core programming language |
+| **Spring Boot 4** | Backend application framework |
+| **Spring MVC** | Web request routing and handling |
+| **Spring Data JPA / Hibernate** | ORM and database persistence |
+| **Spring Security** | Authentication, route protection, BCrypt, CSRF |
+| **Thymeleaf** | Server-side HTML templating |
+| **HTML5 / CSS3 / JavaScript** | Frontend structure, responsive styling, and interactions |
+| **MySQL** | Primary relational database |
+| **H2 Database** | In-memory database for `@DataJpaTest` integration tests |
+| **Apache Maven** | Build automation and dependency management |
+| **JUnit 5, Mockito, AssertJ, Spring Boot Test** | Automated unit and repository integration testing |
+| **Apache JMeter 5.6.3** | Concurrent load and performance testing |
+
+---
+
+## Project Structure
+
+```text
 yuainternataske3/
-│
 ├── src/
 │   ├── main/
 │   │   ├── java/com/yuva/studentportal/
@@ -72,40 +96,43 @@ yuainternataske3/
 │   │   │   ├── repository/
 │   │   │   ├── service/
 │   │   │   └── YuvaInternTask3Application.java
-│   │   │
 │   │   └── resources/
+│   │       ├── static/
+│   │       │   ├── css/
+│   │       │   ├── js/
+│   │       │   └── images/
 │   │       ├── templates/
 │   │       │   ├── students/
 │   │       │   ├── courses/
 │   │       │   ├── results/
 │   │       │   ├── login.html
 │   │       │   └── dashboard.html
-│   │       │
-│   │       ├── static/
-│   │       │   ├── css/
-│   │       │   ├── js/
-│   │       │   └── images/
-│   │       │
 │   │       └── application.properties
-│   │
 │   └── test/
-│
+│       └── java/com/yuva/studentportal/
+│           ├── StudentServiceTest.java
+│           ├── CourseServiceTest.java
+│           ├── ResultServiceTest.java
+│           ├── ResultGradeTest.java
+│           └── RepositoryIntegrationTest.java
 ├── pom.xml
 └── README.md
-Database Configuration
-The application uses MySQL.
+```
 
-Step 1: Create Database
-Execute the following SQL command in MySQL Workbench:
+---
 
+## Database Configuration
+
+Create the MySQL database locally:
+
+```sql
 CREATE DATABASE yuva_student_portal;
-Step 2: Configure application.properties
-Update the database credentials in:
+```
 
-src/main/resources/application.properties
+Update `src/main/resources/application.properties`:
 
+```properties
 spring.application.name=Yuva-Student-Management-Portal
-
 server.port=8080
 
 spring.datasource.url=jdbc:mysql://localhost:3306/yuva_student_portal
@@ -118,77 +145,191 @@ spring.jpa.properties.hibernate.format_sql=true
 
 spring.thymeleaf.cache=false
 server.error.include-message=always
-Replace YOUR_MYSQL_PASSWORD with your local MySQL password.
+```
 
-Hibernate automatically creates and updates the required database tables based on the entity classes.
+> **Security Note:** Replace `YOUR_MYSQL_PASSWORD` with your local password and do not commit real database credentials to version control. Externalize secrets via environment variables and disable `server.error.include-message=always` before any production deployment.
 
-Admin Login
-The application initializes an administrator account automatically if it does not already exist.
+---
 
-Field	Value
-Username	Admin
-Password	Admin123
-Note: These are development credentials. Change the password before deploying the application.
+## Installation & Execution
 
-How to Run the Project
-Prerequisites
-Make sure the following software is installed:
+### Prerequisites
+- Java JDK 26
+- MySQL Server
+- Apache Maven
+- IntelliJ IDEA (or another Java IDE)
+- Apache JMeter 5.6.3 *(optional, for reproducing load tests)*
 
-Java JDK 26
-IntelliJ IDEA
-MySQL Server
-Apache Maven
-Steps
-1. Clone the repository
+### Setup Steps
 
-git clone YOUR_GITHUB_REPOSITORY_URL
-2. Open the project
+1. **Clone the repository**
+   ```bash
+   git clone YOUR_GITHUB_REPOSITORY_URL
+   cd yuainternataske3
+   ```
 
-Open the project folder in IntelliJ IDEA.
+2. **Configure MySQL**  
+   Create the `yuva_student_portal` database and update `src/main/resources/application.properties`.
 
-3. Configure MySQL
+3. **Run automated tests**
+   ```bash
+   mvn clean test
+   ```
 
-Create the database and update the credentials in application.properties.
+4. **Build and run the application**
+   ```bash
+   mvn clean install
+   mvn spring-boot:run
+   ```
+   *(Alternatively, run `YuvaInternTask3Application.java` directly from IntelliJ IDEA.)*
 
-4. Build the project
+5. **Access the application**
+   - Application root: `http://localhost:8080/`
+   - Login page: `http://localhost:8080/login`
 
-mvn clean install
-5. Run the application
+### Default Development Credentials
 
-mvn spring-boot:run
-Alternatively, run YuvaInternTask3Application.java directly from IntelliJ IDEA.
+| Field | Value |
+| :--- | :--- |
+| **Username** | `Admin` |
+| **Password** | `Admin123` |
 
-6. Open the application
+> **Warning:** Change the default password immediately and load initial credentials from environment variables before deploying outside a local environment.
 
-Visit:
+---
 
-http://localhost:8080
-Log in using the administrator credentials.
+## Testing and Quality Assurance (Task 4)
 
-Application Modules
-Module	Operations
-Admin	Login and Logout
-Students	Add, View, Edit, Delete, Search
-Courses	Add, View, Edit, Delete
-Results	Add, View, Edit, Delete
-Dashboard	Statistics and Navigation
-Future Enhancements
-Student course enrollment management.
-Advanced search and filtering.
-Student profile management.
-Export academic reports to PDF and Excel.
-Improved role-based access control.
-Enhanced dashboard analytics.
-Internship Details
-Internship: Yuva Internship
+A complete QA evaluation was executed on December 24, 2026 (`EDUSPHERE_Test_Report.pdf`, v1.1) across Windows (PowerShell) against `http://localhost:8080`.
 
-Task: Task 3 – Student Management Portal
+### Overall Test Summary
 
-Project Type: Full Stack Web Application
+| Test Area | Result | Status |
+| :--- | :--- | :--- |
+| **Automated Testing** | 22 / 22 tests passed (`BUILD SUCCESS` in 40.918 s) | Passed |
+| **Functional Testing** | 23 manual test cases verified against MySQL | Passed |
+| **Security Testing** | 9 checks passed directly; CSRF rejection verified via response analysis; 5 configuration findings logged | Completed with findings |
+| **Performance Testing** | 350 requests across 3 load levels, 0% error rate | Completed |
 
-Developer: Ved Dangat
+### 1. Automated Unit & Integration Tests (`mvn clean test`)
 
-Conclusion
-The Yuva Student Management Portal demonstrates the practical implementation of Java-based full-stack web development using Spring Boot, Spring MVC, Spring Data JPA, Thymeleaf, Spring Security, and MySQL.
+| Test Class | Test Level | Total | Passed | Failed |
+| :--- | :--- | :---: | :---: | :---: |
+| `StudentServiceTest` | Unit (Mockito) | 8 | 8 | 0 |
+| `CourseServiceTest` | Unit (Mockito) | 4 | 4 | 0 |
+| `ResultServiceTest` | Unit (Mockito) | 6 | 6 | 0 |
+| `ResultGradeTest` | Grade Logic | 1 | 1 | 0 |
+| `RepositoryIntegrationTest` | Database Integration (`@DataJpaTest` + H2) | 3 | 3 | 0 |
+| **Total** | | **22** | **22** | **0** |
 
-The project provides a centralized platform for managing student records, courses, and academic results efficiently.
+**Repository Integration Test Cases:**
+- `IT-01`: Save a student record and retrieve it by email — **Passed**
+- `IT-02`: Save a course record and retrieve it by name — **Passed**
+- `IT-03`: Delete a student record and confirm removal — **Passed**
+
+### 2. Functional Testing
+- **23 manual functional scenarios** were executed and confirmed on the live Spring Boot + MySQL setup across Authentication, Dashboard, Students, Courses, and Results modules.
+
+### 3. Security Testing & Audit Findings
+
+**Verified Controls (`ST-01` – `ST-10`):**
+- Unauthenticated requests to `/dashboard`, `/students`, `/courses`, and `/results` return `HTTP 302` redirecting to `/login`.
+- Invalid login attempts display an error message without exposing internal details.
+- Accessing protected pages after logout redirects back to `/login`.
+- Code review confirmed `BCryptPasswordEncoder` configuration and password hashing via `encode()` prior to persistence.
+- Login form renders a hidden `_csrf` token; `POST /login` without a CSRF token was stopped prior to credential validation (redirecting to `/login` rather than `/login?error`).
+- Security headers confirmed: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `no-store` cache control, and `HttpOnly` session cookies.
+
+**Identified Findings (Required Before Production):**
+
+| Finding | Severity | Recommended Action |
+| :--- | :---: | :--- |
+| Initial administrator password is hard-coded | **High** | Move to environment variable and rotate existing password |
+| Database credentials stored in `application.properties` | **High** | Externalize via environment variables and keep out of Git |
+| `server.error.include-message=always` enabled | **Medium** | Disable in production profiles |
+| HTTPS not configured | **Medium** | Enable TLS/HTTPS prior to deployment |
+| No granular role-based authorization rules | **Low** | Add role-based access rules when introducing additional user roles |
+
+### 4. Performance Testing (Apache JMeter 5.6.3)
+
+Load tests targeted `GET /login` using a **10-second ramp-up** and **10 loops per virtual user**:
+
+| Metric | 5 Users (50 reqs) | 10 Users (100 reqs) | 20 Users (200 reqs) |
+| :--- | :---: | :---: | :---: |
+| **Average Response Time (ms)** | 19 | 14 | 25 |
+| **Median (ms)** | 11 | 7 | 6 |
+| **Min / Max (ms)** | 7 / 372 | 4 / 387 | 3 / 1002 |
+| **90th Percentile (ms)** | 16 | 17 | 15 |
+| **95th Percentile (ms)** | 16 | 28 | 46 |
+| **99th Percentile (ms)** | 372 | 118 | 522 |
+| **Std. Deviation (ms)** | 51.52 | 39.89 | 101.88 |
+| **Throughput (req/s)** | 6.3 | 11.0 | 20.5 |
+| **Error Rate** | **0%** | **0%** | **0%** |
+
+> All 350 requests completed with **0% errors**. At 20 concurrent users, 95% of requests completed within 46 ms, while occasional tail spikes reached 1002 ms on the local test environment.
+
+### 5. Issues Found & Resolved During QA
+
+| Issue | Resolution | Status |
+| :--- | :--- | :---: |
+| Maven unable to locate `pom.xml` | Executed Maven commands from the project root directory | Resolved |
+| `@DataJpaTest` package not found | Updated imports and test dependencies for Spring Boot 4 | Resolved |
+| `semester` parameter type mismatch in `ResultRepository` | Updated parameter type to `String` to match the `Result` entity | Resolved |
+
+---
+
+## Useful Commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `mvn clean test` | Run all 22 automated unit and repository integration tests |
+| `mvn spring-boot:run` | Start the Spring Boot application on port `8080` |
+| `mvn dependency:tree` | Inspect resolved Maven dependencies |
+| `Test-NetConnection localhost -Port 8080` | Verify local server reachability (PowerShell) |
+
+---
+
+## Limitations & Future Enhancements
+
+### QA & Production Readiness Next Steps
+- Remediate all high- and medium-severity security findings (environment-based secrets, HTTPS/TLS, production error handling).
+- Explicitly verify `HTTP 403` for missing CSRF tokens by temporarily permitting `/error` during testing.
+- Expand JMeter load testing to authenticated endpoints, MySQL-backed CRUD operations, and higher concurrency (50+ users).
+- Add integration tests against a dedicated MySQL test container/database to complement H2 tests.
+- Introduce cross-browser testing and automated UI tests.
+
+### Planned Feature Enhancements
+- Student self-service portal and login.
+- Attendance tracking and course enrollment workflows.
+- Exportable PDF academic transcripts and result reports.
+- Automated email notifications.
+- Multi-role access control (RBAC) for administrators, faculty, and students.
+- Cloud deployment with automated CI/CD pipelines.
+
+---
+
+## Learning Outcomes
+
+- Full-stack Java web development using Spring Boot 4, Spring MVC, Thymeleaf, and MySQL.
+- Relational database modeling, Spring Data JPA repositories, and CRUD workflows.
+- Web application security with Spring Security, BCrypt hashing, and CSRF protection.
+- Automated unit and database integration testing with JUnit 5, Mockito, AssertJ, and H2.
+- Concurrent load testing and latency percentile analysis using Apache JMeter.
+- Structured QA documentation, security auditing, risk assessment, and defect resolution.
+
+---
+
+## Author
+
+**Ved Kishor Dangat**  
+B.Tech – Computer Science and Engineering  
+MIT World Peace University, Pune  
+
+**Internship:** Yuva Internship Program  
+**Project:** Student Management Portal – EDUSPHERE  
+
+---
+
+## License
+
+This project was developed for educational and internship purposes.
