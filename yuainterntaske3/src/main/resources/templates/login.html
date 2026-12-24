@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUSPHERE | Sign In</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="login-page">
+
+<div class="login-layout">
+
+    <section class="login-showcase">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span>EDUSPHERE</span>
+        </div>
+
+        <div class="showcase-content">
+            <div class="showcase-art">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span class="art-orbit orbit-one"></span>
+                <span class="art-orbit orbit-two"></span>
+                <i class="fa-solid fa-chart-line art-icon art-icon-one"></i>
+                <i class="fa-solid fa-book-open art-icon art-icon-two"></i>
+                <i class="fa-solid fa-award art-icon art-icon-three"></i>
+            </div>
+
+            <h1>Empowering<br>Academic Excellence.</h1>
+            <p>Manage students, courses and academic performance from one intelligent platform.</p>
+        </div>
+
+        <div class="showcase-footer">
+            <span>SMARTER MANAGEMENT. BETTER EDUCATION.</span>
+            <span>© 2026 EDUSPHERE</span>
+        </div>
+    </section>
+
+    <section class="login-form-section">
+        <div class="login-card">
+            <div class="mobile-brand">
+                <i class="fa-solid fa-graduation-cap"></i> EDUSPHERE
+            </div>
+
+            <span class="eyebrow">ADMINISTRATOR PORTAL</span>
+            <h2>Welcome back!</h2>
+            <p class="muted">Sign in to access your academic dashboard.</p>
+
+            <div class="alert alert-error" th:if="${param.error}">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Invalid username or password.
+            </div>
+
+            <div class="alert alert-success" th:if="${param.logout}">
+                <i class="fa-solid fa-circle-check"></i>
+                You have been logged out successfully.
+            </div>
+
+            <form th:action="@{/login}" method="post" class="login-form">
+
+                <label for="username">Username</label>
+                <div class="input-icon">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="text" id="username" name="username"
+                           placeholder="Enter administrator username"
+                           autocomplete="username" required>
+                </div>
+
+                <label for="password">Password</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password" required>
+                    <button type="button" class="password-toggle"
+                            onclick="togglePassword('password', this)"
+                            aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    Sign In to Dashboard <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="login-security">
+                <i class="fa-solid fa-shield-halved"></i>
+                Secure administrator authentication
+            </div>
+        </div>
+    </section>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

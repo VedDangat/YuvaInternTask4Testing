@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUSPHERE | Result Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <a th:href="@{/dashboard}" class="brand sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div><span>EDUSPHERE</span>
+        </a>
+        <div class="sidebar-label">MAIN MENU</div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><i class="fa-solid fa-grid-2"></i><span>Dashboard</span></a>
+            <a th:href="@{/students}" class="nav-link"><i class="fa-solid fa-users"></i><span>Students</span></a>
+            <a th:href="@{/courses}" class="nav-link"><i class="fa-solid fa-book-open"></i><span>Courses</span></a>
+            <a th:href="@{/results}" class="nav-link active"><i class="fa-solid fa-chart-column"></i><span>Results</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>Administrator</strong><small>System Admin</small></div></div>
+            <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button></form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <div><h2>Results Management</h2><p class="muted">Academic result information</p></div>
+            </div>
+        </header>
+
+        <section class="page-content">
+            <div class="page-title-row">
+                <div>
+                    <span class="eyebrow">ACADEMIC PERFORMANCE</span>
+                    <h1 th:text="${result.id == null ? 'Add Student Result' : 'Update Student Result'}">Add Student Result</h1>
+                    <p class="muted">Record subject marks and semester information.</p>
+                </div>
+                <a th:href="@{/results}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back to Results</a>
+            </div>
+
+            <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+            <div class="form-panel">
+                <div class="form-panel-heading">
+                    <div class="form-heading-icon green"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                    <div><h2>Result Information</h2><p class="muted">Provide accurate academic marks.</p></div>
+                </div>
+
+                <form th:action="@{/results/save}" th:object="${result}" method="post" class="modern-form" id="resultForm">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="studentId">Select Student *</label>
+                            <select id="studentId" name="studentId" required>
+                                <option value="">Choose a student</option>
+                                <option th:each="student : ${students}"
+                                        th:value="${student.id}"
+                                        th:text="${student.name + ' (' + student.email + ')'}"
+                                        th:selected="${result.student != null and result.student.id == student.id}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject">Subject *</label>
+                            <input id="subject" type="text" th:field="*{subject}" placeholder="Enter subject name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="semester">Semester *</label>
+                            <select id="semester" th:field="*{semester}" required>
+                                <option value="">Select semester</option>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                                <option value="3">Semester 3</option>
+                                <option value="4">Semester 4</option>
+                                <option value="5">Semester 5</option>
+                                <option value="6">Semester 6</option>
+                                <option value="7">Semester 7</option>
+                                <option value="8">Semester 8</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="marks">Obtained Marks *</label>
+                            <input id="marks" type="number" th:field="*{marks}"
+                                   min="0" placeholder="Enter obtained marks" required oninput="updateResultPreview()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="totalMarks">Total Marks *</label>
+                            <input id="totalMarks" type="number" th:field="*{totalMarks}"
+                                   min="1" placeholder="Enter maximum marks" required oninput="updateResultPreview()">
+                        </div>
+                    </div>
+
+                    <div class="result-preview">
+                        <div>
+                            <span class="eyebrow">LIVE PREVIEW</span>
+                            <h3>Academic Performance</h3>
+                        </div>
+                        <div class="result-preview-value">
+                            <strong id="previewPercentage">0%</strong>
+                            <span id="previewGrade">Grade: -</span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a th:href="@{/results}" class="btn btn-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span th:text="${result.id == null ? 'Save Result' : 'Update Result'}">Save Result</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+<script>
+    function updateResultPreview() {
+        const marks = Number(document.getElementById("marks").value);
+        const total = Number(document.getElementById("totalMarks").value);
+        const percentageElement = document.getElementById("previewPercentage");
+        const gradeElement = document.getElementById("previewGrade");
+
+        if (total <= 0 || marks < 0 || marks > total) {
+            percentageElement.textContent = "0%";
+            gradeElement.textContent = "Grade: -";
+            return;
+        }
+
+        const percentage = (marks / total) * 100;
+        let grade = "Fail";
+
+        if (percentage >= 90) grade = "A+";
+        else if (percentage >= 80) grade = "A";
+        else if (percentage >= 70) grade = "B";
+        else if (percentage >= 60) grade = "C";
+        else if (percentage >= 40) grade = "D";
+
+        percentageElement.textContent = percentage.toFixed(1) + "%";
+        gradeElement.textContent = "Grade: " + grade;
+    }
+
+    document.addEventListener("DOMContentLoaded", updateResultPreview);
+</script>
+</body>
+</html>

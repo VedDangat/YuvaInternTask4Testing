@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUSPHERE | Course Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <a th:href="@{/dashboard}" class="brand sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div><span>EDUSPHERE</span>
+        </a>
+        <div class="sidebar-label">MAIN MENU</div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><i class="fa-solid fa-grid-2"></i><span>Dashboard</span></a>
+            <a th:href="@{/students}" class="nav-link"><i class="fa-solid fa-users"></i><span>Students</span></a>
+            <a th:href="@{/courses}" class="nav-link active"><i class="fa-solid fa-book-open"></i><span>Courses</span></a>
+            <a th:href="@{/results}" class="nav-link"><i class="fa-solid fa-chart-column"></i><span>Results</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>Administrator</strong><small>System Admin</small></div></div>
+            <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button></form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <div><h2>Course Management</h2><p class="muted">Course information</p></div>
+            </div>
+        </header>
+
+        <section class="page-content">
+            <div class="page-title-row">
+                <div>
+                    <span class="eyebrow">ACADEMIC PROGRAMS</span>
+                    <h1 th:text="${course.id == null ? 'Create New Course' : 'Update Course'}">Create New Course</h1>
+                    <p class="muted">Enter the academic course details.</p>
+                </div>
+                <a th:href="@{/courses}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Back to Courses</a>
+            </div>
+
+            <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+            <div class="form-panel">
+                <div class="form-panel-heading">
+                    <div class="form-heading-icon purple"><i class="fa-solid fa-book-open"></i></div>
+                    <div><h2>Course Information</h2><p class="muted">Enter the details for this course.</p></div>
+                </div>
+
+                <form th:action="@{/courses/save}" th:object="${course}" method="post" class="modern-form">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="courseName">Course Name *</label>
+                            <input id="courseName" type="text" th:field="*{courseName}" placeholder="Enter course name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="courseCode">Course Code *</label>
+                            <input id="courseCode" type="text" th:field="*{courseCode}" placeholder="Example: CSE101" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration">Course Duration</label>
+                            <input id="duration" type="text" th:field="*{duration}" placeholder="Example: 6 Months">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="description">Course Description</label>
+                            <textarea id="description" th:field="*{description}" rows="5" placeholder="Describe the course..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a th:href="@{/courses}" class="btn btn-ghost">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span th:text="${course.id == null ? 'Create Course' : 'Update Course'}">Save Course</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

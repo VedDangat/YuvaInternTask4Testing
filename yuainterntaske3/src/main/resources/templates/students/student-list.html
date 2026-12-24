@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUSPHERE | Students</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <a th:href="@{/dashboard}" class="brand sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span>EDUSPHERE</span>
+        </a>
+        <div class="sidebar-label">MAIN MENU</div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/dashboard}" class="nav-link"><i class="fa-solid fa-grid-2"></i><span>Dashboard</span></a>
+            <a th:href="@{/students}" class="nav-link active"><i class="fa-solid fa-users"></i><span>Students</span></a>
+            <a th:href="@{/courses}" class="nav-link"><i class="fa-solid fa-book-open"></i><span>Courses</span></a>
+            <a th:href="@{/results}" class="nav-link"><i class="fa-solid fa-chart-column"></i><span>Results</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>Administrator</strong><small>System Admin</small></div></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <div><h2>Student Management</h2><p class="muted">Manage your student records.</p></div>
+            </div>
+            <div class="topbar-right"><div class="user-avatar">AD</div></div>
+        </header>
+
+        <section class="page-content">
+
+            <div class="page-title-row">
+                <div>
+                    <span class="eyebrow">ACADEMIC RECORDS</span>
+                    <h1>Students</h1>
+                    <p class="muted">View, search and manage registered students.</p>
+                </div>
+                <a th:href="@{/students/add}" class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> Add Student
+                </a>
+            </div>
+
+            <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+            <div class="panel">
+                <div class="table-toolbar">
+                    <div>
+                        <h3>All Students</h3>
+                        <p class="muted">Student directory and personal information</p>
+                    </div>
+                    <form th:action="@{/students}" method="get" class="search-form">
+                        <div class="input-icon search-input">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" name="keyword" th:value="${keyword}"
+                                   placeholder="Search name or email...">
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Search</button>
+                        <a th:href="@{/students}" class="btn btn-ghost">Reset</a>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>STUDENT</th>
+                            <th>EMAIL ADDRESS</th>
+                            <th>PHONE</th>
+                            <th>AGE</th>
+                            <th>GENDER</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="student : ${students}">
+                            <td>
+                                <div class="table-person">
+                                    <div class="person-avatar" th:text="${#strings.substring(student.name,0,1)}">S</div>
+                                    <strong th:text="${student.name}">Student Name</strong>
+                                </div>
+                            </td>
+                            <td th:text="${student.email}">student@email.com</td>
+                            <td th:text="${student.phone}">Phone</td>
+                            <td th:text="${student.age}">20</td>
+                            <td><span class="status-badge" th:text="${student.gender}">Gender</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a th:href="@{/students/edit/{id}(id=${student.id})}" class="icon-action edit-action" title="Edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                    <form th:action="@{/students/delete/{id}(id=${student.id})}" method="post"
+                                          onsubmit="return confirm('Are you sure you want to delete this student?');">
+                                        <button type="submit" class="icon-action delete-action" title="Delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(students)}">
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-user-slash"></i>
+                                    <h3>No students found</h3>
+                                    <p>Try another search or add a new student.</p>
+                                    <a th:href="@{/students/add}" class="btn btn-primary">Add Student</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

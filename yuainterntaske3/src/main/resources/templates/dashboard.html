@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUSPHERE | Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <a th:href="@{/dashboard}" class="brand sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+            <span>EDUSPHERE</span>
+        </a>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/dashboard}" class="nav-link active">
+                <i class="fa-solid fa-grid-2"></i><span>Dashboard</span>
+            </a>
+            <a th:href="@{/students}" class="nav-link">
+                <i class="fa-solid fa-users"></i><span>Students</span>
+            </a>
+            <a th:href="@{/courses}" class="nav-link">
+                <i class="fa-solid fa-book-open"></i><span>Courses</span>
+            </a>
+            <a th:href="@{/results}" class="nav-link">
+                <i class="fa-solid fa-chart-column"></i><span>Results</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-label">SYSTEM</div>
+        <nav class="sidebar-nav">
+            <a href="#overview" class="nav-link">
+                <i class="fa-solid fa-chart-pie"></i><span>Analytics Overview</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar">AD</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>System Admin</small>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="logout-button" type="submit">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button menu-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h2>Dashboard Overview</h2>
+                    <p class="muted">Welcome back, Administrator.</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span class="date-label">
+                    <i class="fa-regular fa-calendar"></i>
+                    Academic Management
+                </span>
+                <div class="user-avatar">AD</div>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            <div class="welcome-banner">
+                <div>
+                    <span class="eyebrow">ACADEMIC MANAGEMENT SYSTEM</span>
+                    <h1>Welcome to EDUSPHERE 👋</h1>
+                    <p>Your academic operations, organised in one place.</p>
+                </div>
+                <div class="welcome-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Overview</h2>
+                    <p class="muted">A quick look at your institution.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon cyan"><i class="fa-solid fa-users"></i></div>
+                        <span class="stat-tag">STUDENTS</span>
+                    </div>
+                    <h2 th:text="${totalStudents}">0</h2>
+                    <p>Total registered students</p>
+                    <a th:href="@{/students}" class="stat-link">View students <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon purple"><i class="fa-solid fa-book-open"></i></div>
+                        <span class="stat-tag">COURSES</span>
+                    </div>
+                    <h2 th:text="${totalCourses}">0</h2>
+                    <p>Total available courses</p>
+                    <a th:href="@{/courses}" class="stat-link">View courses <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon green"><i class="fa-solid fa-chart-column"></i></div>
+                        <span class="stat-tag">RESULTS</span>
+                    </div>
+                    <h2 th:text="${totalResults}">0</h2>
+                    <p>Total result records</p>
+                    <a th:href="@{/results}" class="stat-link">View results <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon orange"><i class="fa-solid fa-award"></i></div>
+                        <span class="stat-tag">ACADEMICS</span>
+                    </div>
+                    <h2>Results</h2>
+                    <p>Monitor academic performance</p>
+                    <a th:href="@{/results}" class="stat-link">Explore results <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+            </div>
+
+            <div class="dashboard-grid" id="overview">
+
+                <div class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Academic Performance</h3>
+                            <p class="muted">Performance overview</p>
+                        </div>
+                        <span class="panel-icon"><i class="fa-solid fa-chart-line"></i></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Management Overview</h3>
+                            <p class="muted">Student, course and result records</p>
+                        </div>
+                        <span class="panel-icon"><i class="fa-solid fa-chart-pie"></i></span>
+                    </div>
+                    <div class="chart-container doughnut-container">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p class="muted">Access frequently used modules.</p>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <a th:href="@{/students/add}" class="action-card">
+                    <div class="action-icon cyan"><i class="fa-solid fa-user-plus"></i></div>
+                    <div><h3>Add Student</h3><p>Register a new student</p></div>
+                    <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+                </a>
+
+                <a th:href="@{/courses/add}" class="action-card">
+                    <div class="action-icon purple"><i class="fa-solid fa-book-medical"></i></div>
+                    <div><h3>Add Course</h3><p>Create a new course</p></div>
+                    <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+                </a>
+
+                <a th:href="@{/results/add}" class="action-card">
+                    <div class="action-icon green"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                    <div><h3>Add Result</h3><p>Record academic marks</p></div>
+                    <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+                </a>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const performanceCanvas = document.getElementById("performanceChart");
+        const overviewCanvas = document.getElementById("overviewChart");
+
+        if (performanceCanvas) {
+            new Chart(performanceCanvas, {
+                type: "line",
+                data: {
+                    labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6"],
+                    datasets: [{
+                        label: "Illustrative performance",
+                        data: [62, 70, 67, 78, 74, 85],
+                        borderColor: "#8B5CF6",
+                        backgroundColor: "rgba(139,92,246,0.12)",
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: "#CBD5E1" } } },
+                    scales: {
+                        x: { ticks: { color: "#94A3B8" }, grid: { display: false } },
+                        y: { min: 0, max: 100, ticks: { color: "#94A3B8" }, grid: { color: "rgba(148,163,184,.12)" } }
+                    }
+                }
+            });
+        }
+
+        if (overviewCanvas) {
+            new Chart(overviewCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: ["Students", "Courses", "Results"],
+                    datasets: [{
+                        data: [
+                            Number("[[${totalStudents}]]") || 0,
+                            Number("[[${totalCourses}]]") || 0,
+                            Number("[[${totalResults}]]") || 0
+                        ],
+                        backgroundColor: ["#22D3EE", "#8B5CF6", "#10B981"],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "70%",
+                    plugins: { legend: { position: "bottom", labels: { color: "#CBD5E1", padding: 18 } } }
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>
